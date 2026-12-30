@@ -1,0 +1,1 @@
+# safarai-travel-planner
