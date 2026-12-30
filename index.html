@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafarAI | Smart AI Route Optimizer & Travel Planner</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css?v=25.0">
+</head>
+<body>
+    <!-- Login / Auth Portal Modal -->
+    <div class="auth-overlay" id="auth-modal">
+        <div class="auth-card glassmorphic">
+            <button type="button" id="auth-fullscreen-btn" onclick="toggleAuthCardFullscreen()" title="Toggle Card Fullscreen" style="position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; border-radius: 8px; width: 34px; height: 34px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; transition: all 0.2s ease;">
+                <i class="fa-solid fa-expand" id="auth-fullscreen-icon"></i>
+            </button>
+            <div class="auth-header">
+                <div class="logo-icon"><i class="fa-solid fa-compass"></i></div>
+                <h2 id="auth-title">Sign in to Safar<span>AI</span></h2>
+                <p id="auth-subtitle">Enter your email address to access travel optimization tools</p>
+            </div>
+            
+            <!-- Send OTP Form (Sign In) -->
+            <form id="auth-form" class="form-grid">
+                <div class="form-group">
+                    <label for="auth-email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="auth-email" placeholder="example@gmail.com" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="btn-auth-submit" style="width: 100%;">
+                    <i class="fa-solid fa-paper-plane"></i> Send Verification OTP
+                </button>
+                
+                <p style="text-align: center; font-size: 0.76rem; color: var(--text-muted); margin-top: 14px;">
+                    Don't have an account? <a href="#" onclick="toggleAuthMode('register')" style="color: var(--accent-primary); font-weight: 700; text-decoration: none;">Register Here</a>
+                </p>
+            </form>
+
+            <!-- Registration Form (Hidden initially) -->
+            <form id="register-form" class="form-grid hidden">
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="reg-name" placeholder="Enter full name" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="reg-email" placeholder="example@gmail.com" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reg-phone">Mobile Number</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-phone"></i>
+                            <input type="tel" id="reg-phone" placeholder="9876543210" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-state">State</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-earth-asia"></i>
+                            <select id="reg-state" style="background: var(--bg-secondary); border: none; color: white; width: 100%; outline: none; font-size: 0.85rem;">
+                                <option value="Delhi">Delhi</option>
+                                <option value="Rajasthan">Rajasthan</option>
+                                <option value="Kerala">Kerala</option>
+                                <option value="Goa">Goa</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" style="width: 100%;">
+                    <i class="fa-solid fa-user-plus"></i> Create Account & Verify
+                </button>
+                
+                <p style="text-align: center; font-size: 0.76rem; color: var(--text-muted); margin-top: 14px;">
+                    Already have an account? <a href="#" onclick="toggleAuthMode('login')" style="color: var(--accent-primary); font-weight: 700; text-decoration: none;">Sign In Here</a>
+                </p>
+            </form>
+
+            <!-- Verification Sub-form (Hidden Initially) -->
+            <form id="otp-form" class="form-grid hidden">
+                <div class="form-group">
+                    <label for="auth-otp">Enter 4-Digit Verification Code</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="text" id="auth-otp" placeholder="Enter 4-digit OTP (e.g. 2026)" maxlength="4" required>
+                    </div>
+                    <span class="auth-helper-text" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block;">An OTP has been dispatched to your email address.</span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" style="width: 100%;">
+                    <i class="fa-solid fa-check"></i> Verify & Sign In
+                </button>
+            </form>
+
+            <div class="auth-footer" style="margin-top: 20px; border-top: 1px solid var(--border-glass); padding-top: 16px; text-align: center; font-size: 0.75rem; color: var(--text-muted);">
+                <p><i class="fa-solid fa-shield-halved"></i> Secured with End-to-End Auth Gateway</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div class="app-layout">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-compass fa-spin-hover"></i>
+                </div>
+                <h2>Safar<span>AI</span></h2>
+            </div>
+            
+            <nav class="nav-links">
+                <a href="#" class="nav-item active" data-tab="planner-tab">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span class="tr-key" data-tr="sidebar-planner">Route Planner</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="saved-trips-tab">
+                    <i class="fa-solid fa-bookmark"></i>
+                    <span class="tr-key" data-tr="sidebar-saved">Saved Trips</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="explore-tab">
+                    <i class="fa-solid fa-earth-asia"></i>
+                    <span class="tr-key" data-tr="sidebar-explore">Explore Gems</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="analytics-tab">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span class="tr-key" data-tr="sidebar-analytics">Analytics Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="booking-portal-tab">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span class="tr-key" data-tr="sidebar-booking">Book Transit</span>
+                </a>
+            </nav>
+            
+            <!-- Feedback & Rating Widget -->
+            <div class="sidebar-sos-widget" style="margin-top: 10px; margin-bottom: 5px; padding: 10px 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 8px;">
+                <h5 style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.5px;"><i class="fa-solid fa-star" style="color: #eab308;"></i> Rate Web Experience</h5>
+                <div style="display: flex; gap: 6px; justify-content: center; margin-bottom: 6px;" id="feedback-stars">
+                    <i class="fa-regular fa-star" onclick="rateWebsite(1)" style="cursor: pointer; font-size: 1rem; color: #eab308;" data-value="1"></i>
+                    <i class="fa-regular fa-star" onclick="rateWebsite(2)" style="cursor: pointer; font-size: 1rem; color: #eab308;" data-value="2"></i>
+                    <i class="fa-regular fa-star" onclick="rateWebsite(3)" style="cursor: pointer; font-size: 1rem; color: #eab308;" data-value="3"></i>
+                    <i class="fa-regular fa-star" onclick="rateWebsite(4)" style="cursor: pointer; font-size: 1rem; color: #eab308;" data-value="4"></i>
+                    <i class="fa-regular fa-star" onclick="rateWebsite(5)" style="cursor: pointer; font-size: 1rem; color: #eab308;" data-value="5"></i>
+                </div>
+                <button onclick="submitWebsiteRating()" class="btn btn-primary" style="padding: 4px 8px; font-size: 0.65rem; border-radius: 4px; width: 100%; justify-content: center; height: auto; box-shadow: none;">
+                    Submit Rating
+                </button>
+            </div>
+
+            <!-- Quick SOS Panel in Sidebar -->
+            <div class="sidebar-sos-widget">
+                <button class="btn btn-danger btn-full" id="btn-sos-trigger">
+                    <i class="fa-solid fa-circle-exclamation"></i> Emergency SOS
+                </button>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <img src="goswami_logo.jpg" alt="Goswami Teams logo">
+                    <div class="user-info">
+                        <h4>GOSWAMI TEAMS</h4>
+                        <p style="color: #10b981; font-weight: 600;"><i class="fa-solid fa-coins" style="color: #eab308; margin-right: 4px;"></i> <span id="user-coins">150</span> Coins</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="top-header">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search destinations, travel guides, saved routes...">
+                </div>
+                <div class="header-actions">
+                    <!-- Global Language Translator Selector -->
+                    <select id="global-lang-select" onchange="translatePage(this.value)" style="background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; border-radius: 6px; padding: 6px 10px; font-size: 0.8rem; outline: none; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; height: 36px;">
+                        <option value="en">English (US)</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                        <option value="es">Español (Spanish)</option>
+                        <option value="fr">Français (French)</option>
+                        <option value="de">Deutsch (German)</option>
+                    </select>
+
+                    <button class="btn btn-secondary btn-icon" id="fullscreen-toggle" onclick="toggleFullScreen()" title="Toggle Fullscreen" style="height: 36px; width: 36px; display: inline-flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-expand" id="fullscreen-icon"></i>
+                    </button>
+                    <button class="btn btn-secondary btn-icon" id="theme-toggle" style="height: 36px; width: 36px; display: inline-flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <div class="notification-wrapper" style="position: relative;">
+                        <button class="btn btn-secondary notification-btn" id="btn-notification-trigger" style="position: relative;">
+                            <i class="fa-solid fa-bell"></i>
+                            <span class="badge" id="notification-badge" style="position: absolute; top: -5px; right: -5px; background: var(--danger); color: white; border-radius: 50%; width: 16px; height: 16px; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; font-weight: 700;">3</span>
+                        </button>
+                        
+                        <!-- Notifications List Dropdown -->
+                        <div class="notification-dropdown glassmorphic hidden" id="notification-dropdown" style="position: absolute; top: 48px; right: 0; width: 300px; background: #0f172a; border: 1px solid var(--border-glass); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); z-index: 100; overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif;">
+                            <div style="padding: 12px 16px; border-bottom: 1px solid var(--border-glass); display: flex; justify-content: space-between; align-items: center;">
+                                <h4 style="margin: 0; font-size: 0.85rem; font-weight: 800; color: white;">Notifications</h4>
+                                <a href="#" onclick="clearNotifications(event)" style="font-size: 0.7rem; color: var(--accent-primary); text-decoration: none; font-weight: 700;">Mark all read</a>
+                            </div>
+                            <div id="notification-items-list" style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column;">
+                                <div class="notif-item" style="padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.74rem; display: flex; gap: 10px; align-items: flex-start;">
+                                    <div style="color: #38bdf8; font-size: 1rem; margin-top: 2px;"><i class="fa-solid fa-cloud-sun"></i></div>
+                                    <div>
+                                        <p style="margin: 0 0 2px; color: white; font-weight: 600;">Weather Advisory</p>
+                                        <p style="margin: 0; color: var(--text-muted); line-height: 1.3;">High UV index in Jaipur today. Carry sunscreen and stay hydrated!</p>
+                                    </div>
+                                </div>
+                                <div class="notif-item" style="padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.74rem; display: flex; gap: 10px; align-items: flex-start;">
+                                    <div style="color: #10b981; font-size: 1rem; margin-top: 2px;"><i class="fa-solid fa-leaf"></i></div>
+                                    <div>
+                                        <p style="margin: 0 0 2px; color: white; font-weight: 600;">Eco-Conscious Travel</p>
+                                        <p style="margin: 0; color: var(--text-muted); line-height: 1.3;">Your planned route saved 14 kg of carbon emissions offset.</p>
+                                    </div>
+                                </div>
+                                <div class="notif-item" style="padding: 12px 16px; font-size: 0.74rem; display: flex; gap: 10px; align-items: flex-start;">
+                                    <div style="color: #f59e0b; font-size: 1rem; margin-top: 2px;"><i class="fa-solid fa-gamepad"></i></div>
+                                    <div>
+                                        <p style="margin: 0 0 2px; color: white; font-weight: 600;">New Trivia Ready!</p>
+                                        <p style="margin: 0; color: var(--text-muted); line-height: 1.3;">Solve the eco-travel quiz to earn +50 Green Coins.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-quick-plan">
+                        <i class="fa-solid fa-bolt"></i> Quick Plan
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Content Panels -->
+            <div class="content-body">
+                
+                <!-- Tab: Planner (Active by default) -->
+                <section id="planner-tab" class="tab-panel active">
+                    <div class="planner-grid">
+                        
+                        <!-- Left Panel: Input & Settings -->
+                        <div class="card planner-input-card glassmorphic">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-wand-magic-sparkles text-gradient"></i> <span class="tr-key" data-tr="title-generate">Generate AI Itinerary</span></h3>
+                                <p class="tr-key" data-tr="subtitle-generate">Provide details to construct optimized routes</p>
+                            </div>
+                            
+                            <form id="itinerary-form" class="form-grid">
+                                <div class="form-group">
+                                    <label for="destination" class="tr-key" data-tr="lbl-where">Where to?</label>
+                                    <div class="input-wrapper" style="position: relative;">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                        <input type="text" id="destination" placeholder="Enter any city/location in India..." required style="padding-right: 40px;">
+                                        <button type="button" onclick="startVoiceInput()" id="mic-btn" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--accent-primary); cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; z-index: 10;" title="Speak destination name">
+                                            <i class="fa-solid fa-microphone"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="start-date" class="tr-key" data-tr="lbl-start">Start Date</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-calendar-days"></i>
+                                            <input type="date" id="start-date" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="duration" class="tr-key" data-tr="lbl-duration">Duration (Days)</label>
+                                        <div class="input-wrapper">
+                                            <i class="fa-solid fa-clock"></i>
+                                            <input type="number" id="duration" min="1" max="7" value="3" required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="tr-key" data-tr="lbl-traveler">Traveler Type</label>
+                                    <div class="traveler-selector">
+                                        <input type="radio" name="traveler" id="t-solo" value="solo" checked>
+                                        <label for="t-solo"><i class="fa-solid fa-user"></i> Solo</label>
+                                        
+                                        <input type="radio" name="traveler" id="t-couple" value="couple">
+                                        <label for="t-couple"><i class="fa-solid fa-user-friends"></i> Couple</label>
+                                        
+                                        <input type="radio" name="traveler" id="t-family" value="family">
+                                        <label for="t-family"><i class="fa-solid fa-users"></i> Family</label>
+
+                                        <input type="radio" name="traveler" id="t-friends" value="friends">
+                                        <label for="t-friends"><i class="fa-solid fa-people-group"></i> Friends</label>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="tr-key" data-tr="lbl-budget">Budget Level</label>
+                                    <div class="budget-selector">
+                                        <input type="radio" name="budget" id="b-budget" value="budget">
+                                        <label for="b-budget">₹ Budget</label>
+                                        
+                                        <input type="radio" name="budget" id="b-moderate" value="moderate" checked>
+                                        <label for="b-moderate">₹₹ Moderate</label>
+                                        
+                                        <input type="radio" name="budget" id="b-luxury" value="luxury">
+                                        <label for="b-luxury">₹₹₹ Luxury</label>
+                                     </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="tr-key" data-tr="lbl-interests">Interests & Theme</label>
+                                    <div class="tags-container">
+                                        <span class="tag-chip active" data-value="history"><i class="fa-solid fa-monument"></i> History</span>
+                                        <span class="tag-chip active" data-value="food"><i class="fa-solid fa-utensils"></i> Local Food</span>
+                                        <span class="tag-chip" data-value="nature"><i class="fa-solid fa-tree"></i> Nature</span>
+                                        <span class="tag-chip" data-value="shopping"><i class="fa-solid fa-bag-shopping"></i> Shopping</span>
+                                        <span class="tag-chip" data-value="adventure"><i class="fa-solid fa-person-running"></i> Adventure</span>
+                                        <span class="tag-chip" data-value="religious"><i class="fa-solid fa-gopuram"></i> Spiritual</span>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="tr-key" data-tr="btn-generate">Generate AI Route Plan</span>
+                                </button>
+                            </form>
+
+                            <!-- AI Processing Terminal (Simulated) -->
+                            <div class="ai-processing-terminal hidden" id="terminal">
+                                <div class="terminal-header">
+                                    <span class="dot red"></span>
+                                    <span class="dot yellow"></span>
+                                    <span class="dot green"></span>
+                                    <span class="terminal-title">SafarAI Engine V2.6</span>
+                                </div>
+                                <div class="terminal-body" id="terminal-body">
+                                    <div class="log-line">> Initiating Route Planning Agent...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Map & Route Visualization -->
+                        <div class="card map-card glassmorphic">
+                            <div class="map-header">
+                                <h3><i class="fa-solid fa-map-location text-gradient"></i> Interactive Route Map</h3>
+                                <div style="display: flex; gap: 12px; align-items: center;">
+                                    <select id="map-style-select" style="background: var(--bg-secondary); border: 1px solid var(--border-glass); color: var(--text-main); font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; outline: none; cursor: pointer;">
+                                        <option value="satellite" selected>Satellite View</option>
+                                        <option value="streets">Streets View</option>
+                                        <option value="dark">Dark Map</option>
+                                    </select>
+                                    <div class="map-stats" id="map-stats-bar">
+                                        <span><i class="fa-solid fa-route"></i> <b id="stat-dist">0 km</b></span>
+                                        <span><i class="fa-solid fa-hourglass-half"></i> <b id="stat-time">0 hrs</b></span>
+                                        <span><i class="fa-solid fa-leaf"></i> <b id="stat-co2">0 kg CO2</b></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="map-container-wrapper">
+                                <div id="map"></div>
+                                <div class="map-placeholder-overlay" id="map-placeholder">
+                                    <div class="overlay-content">
+                                        <i class="fa-solid fa-map-location-dot"></i>
+                                        <h4>No Trip Generated Yet</h4>
+                                        <p>Fill out the itinerary parameters on the left to see the optimized route map.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Full Width Bottom Panel: Generated Output -->
+                        <div class="card output-card glassmorphic hidden" id="results-card">
+                            <div class="results-header">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <h2 id="trip-title" style="margin: 0;">Delhi Heritage & Culture Tour</h2>
+                                    <div id="audio-visualizer" class="hidden" style="display: flex; gap: 3px; align-items: center; height: 24px;">
+                                        <span class="wave-bar" style="width: 3px; height: 10px; background: #6366f1; border-radius: 3px; display: inline-block; animation: wave-anim 1s ease-in-out infinite alternate;"></span>
+                                        <span class="wave-bar" style="width: 3px; height: 22px; background: #06b6d4; border-radius: 3px; display: inline-block; animation: wave-anim 0.8s ease-in-out infinite alternate; animation-delay: 0.1s;"></span>
+                                        <span class="wave-bar" style="width: 3px; height: 14px; background: #6366f1; border-radius: 3px; display: inline-block; animation: wave-anim 1.2s ease-in-out infinite alternate; animation-delay: 0.2s;"></span>
+                                        <span class="wave-bar" style="width: 3px; height: 6px; background: #06b6d4; border-radius: 3px; display: inline-block; animation: wave-anim 0.6s ease-in-out infinite alternate; animation-delay: 0.3s;"></span>
+                                    </div>
+                                </div>
+                                <p id="trip-meta"><i class="fa-solid fa-calendar"></i> 3 Days &nbsp;|&nbsp; <i class="fa-solid fa-user"></i> Solo &nbsp;|&nbsp; <i class="fa-solid fa-wallet"></i> Moderate Budget</p>
+                                <div class="audio-guide-control" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+                                    <div>
+                                        <label for="audio-lang" style="font-size: 0.8rem;"><i class="fa-solid fa-language"></i> Lang:</label>
+                                        <select id="audio-lang" style="background: var(--bg-secondary); border: 1px solid var(--border-glass); color: var(--text-main); font-size: 0.8rem; padding: 4px 6px; border-radius: 4px; outline: none;">
+                                            <option value="en">English</option>
+                                            <option value="hi">Hindi</option>
+                                        </select>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <label for="audio-rate" style="font-size: 0.8rem;"><i class="fa-solid fa-gauge-high"></i> Speed:</label>
+                                        <input type="range" id="audio-rate" min="0.5" max="2" step="0.1" value="1.0" style="width: 70px; vertical-align: middle;">
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <label for="audio-pitch" style="font-size: 0.8rem;"><i class="fa-solid fa-music"></i> Pitch:</label>
+                                        <input type="range" id="audio-pitch" min="0.5" max="2" step="0.1" value="1.0" style="width: 70px; vertical-align: middle;">
+                                    </div>
+                                </div>
+                                <div class="results-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button class="btn btn-secondary" id="save-trip-btn">
+                                        <i class="fa-solid fa-bookmark"></i> Save to Profile
+                                    </button>
+                                    <button class="btn btn-primary" id="btn-export-pdf" onclick="exportTripPDF()">
+                                        <i class="fa-solid fa-file-pdf"></i> Export Trip Pass (PDF)
+                                    </button>
+                                    <button class="btn btn-success" id="btn-share-whatsapp" onclick="shareTripOnWhatsApp()" style="background: #25D366; color: white; border: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: var(--border-radius-sm); cursor: pointer; transition: var(--transition); height: 38px;">
+                                        <i class="fa-brands fa-whatsapp" style="font-size: 1.1rem;"></i> Share on WhatsApp
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- AI Generative Advisor Insights Card -->
+                            <div class="card glassmorphic" style="margin: 15px 24px; padding: 16px; border: 1px solid rgba(99,102,241,0.25); background: rgba(99,102,241,0.03); display: flex; gap: 14px; align-items: flex-start; border-radius: 8px;">
+                                <div style="background: var(--accent-gradient); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; box-shadow: 0 4px 10px rgba(99,102,241,0.35);"><i class="fa-solid fa-wand-magic-sparkles" style="font-size: 1.1rem; color: white;"></i></div>
+                                <div style="text-align: left;">
+                                    <h4 style="margin: 0 0 4px; color: white; font-size: 0.88rem; font-weight: 700; display: flex; align-items: center; gap: 6px;"><span class="text-gradient">SafarAI Assistant</span> Dynamic Insights</h4>
+                                    <p id="ai-generative-advisor-text" style="margin: 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.45;">Analyzing destination parameters, interests, weather, and carbon coefficients to generate custom advisor tips...</p>
+                                </div>
+                            </div>
+
+                            <div class="results-grid">
+                                <!-- Day-by-Day Timeline -->
+                                <div class="timeline-section">
+                                    <h3><i class="fa-solid fa-timeline text-gradient"></i> Optimized Daily Schedule</h3>
+                                    
+                                    <div class="day-tabs" id="day-tabs-container">
+                                        <!-- Will be dynamically populated -->
+                                    </div>
+
+                                    <div class="timeline-container" id="timeline-list">
+                                        <!-- Will be dynamically populated -->
+                                    </div>
+                                </div>
+
+                                <!-- Smart Metrics, Budget, & Homestay/Guide Recommendations -->
+                                <div class="insights-section">
+                                    <h3><i class="fa-solid fa-chart-simple text-gradient"></i> Smart Budget & Route Insights</h3>
+                                    
+                                    <!-- Budget Card -->
+                                    <div class="insight-subcard">
+                                        <h4>Estimated Cost Breakdown</h4>
+                                        <div class="chart-container">
+                                            <canvas id="expenseChart" width="200" height="200"></canvas>
+                                        </div>
+                                        <div class="budget-limit-bar">
+                                            <div class="limit-labels">
+                                                <span>Spent: <b id="spent-amt">₹0</b></span>
+                                                <span>Budget Cap: <b id="cap-amt">₹0</b></span>
+                                            </div>
+                                            <div class="progress-bar-bg">
+                                                <div class="progress-bar-fill" id="budget-progress"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Group Expense Splitter Widget -->
+                                    <div class="insight-subcard">
+                                        <h4><i class="fa-solid fa-calculator text-gradient"></i> Group Expense Splitter</h4>
+                                        
+                                        <!-- Custom Member Input -->
+                                        <div style="display: flex; gap: 8px; margin-bottom: 12px; margin-top: 10px;">
+                                            <input type="text" id="split-new-member" placeholder="Add group member name..." style="flex-grow: 1; font-size: 0.78rem; padding: 6px 10px; border-radius: 4px; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; outline: none; font-family: 'Plus Jakarta Sans', sans-serif;">
+                                            <button type="button" onclick="addGroupMember()" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.74rem; border-radius: 4px; height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;"><i class="fa-solid fa-plus"></i> Member</button>
+                                        </div>
+
+                                        <div class="splitter-form">
+                                            <input type="text" id="split-desc" placeholder="Expense description (e.g. Cab fare)">
+                                            <div class="split-inputs">
+                                                <input type="number" id="split-amt" placeholder="Amount (₹)">
+                                                <select id="split-payer">
+                                                    <option value="You">You</option>
+                                                    <option value="Amit">Amit</option>
+                                                    <option value="Rahul">Rahul</option>
+                                                    <option value="Sneha">Sneha</option>
+                                                </select>
+                                                <button type="button" class="btn btn-primary" id="btn-add-expense">Add</button>
+                                            </div>
+                                        </div>
+                                        <div class="splitter-list" id="splitter-list">
+                                            <!-- List of expenses -->
+                                        </div>
+                                        <div class="splitter-summary" id="splitter-summary" style="margin-top: 12px;">
+                                            <p>All settled up.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Hotels and Stays Widget -->
+                                    <div class="insight-subcard">
+                                        <h4><i class="fa-solid fa-hotel text-gradient"></i> Verified Hotels & Stays</h4>
+                                        <div class="recommendations-container" id="recommendations-container">
+                                            <!-- Dynamically populated hotel details -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Currency Converter Card -->
+                                    <div class="insight-subcard">
+                                        <h4><i class="fa-solid fa-coins text-gradient"></i> Global Currency Converter</h4>
+                                        <div class="splitter-form" style="display: flex; flex-direction: column; gap: 8px;">
+                                            <div style="display: flex; gap: 8px;">
+                                                <input type="number" id="currency-amount" value="100" style="flex-grow: 1; padding: 6px 10px; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; border-radius: 6px; outline: none;" placeholder="Amount">
+                                                <select id="currency-from" style="background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; border-radius: 6px; padding: 6px; outline: none; font-family: 'Plus Jakarta Sans', sans-serif;">
+                                                    <option value="USD">USD ($)</option>
+                                                    <option value="EUR">EUR (€)</option>
+                                                    <option value="GBP">GBP (£)</option>
+                                                    <option value="AED">AED (د.إ)</option>
+                                                    <option value="CAD">CAD ($)</option>
+                                                    <option value="AUD">AUD ($)</option>
+                                                </select>
+                                            </div>
+                                            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-glass);">
+                                                <span style="font-size: 0.78rem; color: var(--text-muted);">Converted (INR):</span>
+                                                <span style="font-weight: 700; color: #10b981;" id="currency-result">₹8,300.00</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Interactive Travel Quiz Card -->
+                                    <div class="insight-subcard">
+                                        <h4><i class="fa-solid fa-gamepad text-gradient"></i> AI Eco-Travel Quiz</h4>
+                                        <div id="quiz-container" style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 8px; border: 1px solid var(--border-glass);">
+                                            <p id="quiz-question" style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; color: var(--text-main);">Loading trivia...</p>
+                                            <div id="quiz-options" style="display: flex; flex-direction: column; gap: 6px;">
+                                                <!-- Dynamic buttons -->
+                                            </div>
+                                            <div id="quiz-feedback" class="hidden" style="margin-top: 8px; font-size: 0.74rem; font-weight: 600; text-align: center;"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Local Language Phrasebook Card -->
+                                    <div class="insight-subcard">
+                                        <h4><i class="fa-solid fa-language text-gradient"></i> Dynamic Local Phrasebook</h4>
+                                        <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                                            <select id="phrasebook-state" onchange="loadPhrasebook()" style="flex-grow: 1; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; border-radius: 6px; padding: 6px; outline: none; font-size: 0.78rem;">
+                                                <option value="Rajasthan">Rajasthan (Marwari / Hindi)</option>
+                                                <option value="Kerala">Kerala (Malayalam)</option>
+                                                <option value="Goa">Goa (Konkani)</option>
+                                                <option value="Maharashtra">Maharashtra (Marathi)</option>
+                                                <option value="Delhi">Delhi (Hindi)</option>
+                                            </select>
+                                        </div>
+                                        <div id="phrasebook-list" style="display: flex; flex-direction: column; gap: 6px; max-height: 120px; overflow-y: auto; background: rgba(255,255,255,0.01); padding: 8px; border-radius: 6px; border: 1px solid var(--border-glass);">
+                                            <!-- Dynamic phrases with speak buttons -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Transit & Bus Facilities Widget -->
+                                    <div class="insight-subcard">
+                                        <h4><i class="fa-solid fa-bus text-gradient"></i> Bus Routes & Local Transit</h4>
+                                        <div class="recommendations-container" id="transit-container">
+                                            <!-- Dynamically populated bus/transit options -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Packing Assistant Widget -->
+                                    <div class="insight-subcard">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                            <h4 style="margin: 0;"><i class="fa-solid fa-suitcase text-gradient"></i> AI Packing Checklist</h4>
+                                            <span id="packing-progress-label" style="font-size: 0.72rem; color: var(--success); font-weight: 700;">0 of 0 (0%)</span>
+                                        </div>
+                                        
+                                        <!-- Preparedness progress bar -->
+                                        <div style="background: rgba(255,255,255,0.06); height: 5px; border-radius: 6px; overflow: hidden; margin-bottom: 10px;">
+                                            <div id="packing-progress-bar" style="background: var(--accent-gradient); width: 0%; height: 100%; transition: width 0.3s ease;"></div>
+                                        </div>
+
+                                        <div class="recommendations-container" id="packing-container" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                                            <!-- Dynamically populated packing items -->
+                                        </div>
+
+                                        <!-- Add Custom Item Input -->
+                                        <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+                                            <input type="text" id="custom-packing-input" placeholder="Add custom gear (e.g. Camera tripod)..." style="flex-grow: 1; font-size: 0.72rem; padding: 5px 8px; border-radius: 4px; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; outline: none; font-family: 'Plus Jakarta Sans', sans-serif;">
+                                            <button type="button" onclick="addCustomPackingItem()" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.7rem; border-radius: 4px; height: 28px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
+                                                <i class="fa-solid fa-plus"></i> Add
+                                            </button>
+                                        </div>
+
+                                        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 8px; padding: 10px; font-size: 0.76rem;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                                <span>Estimated Luggage Weight:</span>
+                                                <strong id="packing-weight-val" style="color: var(--accent-secondary); font-size: 0.85rem;">0.0 kg</strong>
+                                            </div>
+                                            <div style="display: flex; gap: 6px; align-items: center;">
+                                                <span style="font-size: 0.65rem; color: var(--text-muted);">Luggage count:</span>
+                                                <input type="number" id="packing-bags-input" value="1" min="1" max="5" onchange="calculateLuggageWeight()" style="width: 45px; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; border-radius: 4px; padding: 2px 4px; font-size: 0.72rem; outline: none; margin-left: 4px;">
+                                                <span id="packing-weight-alert" class="hidden" style="color: var(--danger); font-size: 0.65rem; font-weight: 700; margin-left: auto;"><i class="fa-solid fa-triangle-exclamation"></i> Exceeds 7kg limit!</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Weather & Green Rating -->
+                                    <div class="insight-row">
+                                        <div class="insight-subcard half">
+                                            <h4><i class="fa-solid fa-cloud-sun"></i> Climate Radar</h4>
+                                            <div class="weather-info">
+                                                <span class="temp" id="weather-temp">28°C</span>
+                                                <span class="desc" id="weather-desc">Partly Cloudy</span>
+                                            </div>
+                                            <div style="display: flex; gap: 6px; margin: 4px 0 6px; flex-wrap: wrap;">
+                                                <span id="weather-aqi-badge" style="background: rgba(6,182,212,0.15); color: #06b6d4; font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(6,182,212,0.3); font-weight: 600;"><i class="fa-solid fa-wind"></i> AQI 64 (Good)</span>
+                                                <span id="weather-uv-badge" style="background: rgba(245,158,11,0.15); color: #f59e0b; font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(245,158,11,0.3); font-weight: 600;"><i class="fa-solid fa-shield-halved"></i> UV Moderate</span>
+                                            </div>
+                                            <p class="weather-tip"><i class="fa-solid fa-circle-info"></i> Pack sunscreen and umbrella.</p>
+                                        </div>
+                                        <div class="insight-subcard half">
+                                            <h4><i class="fa-solid fa-seedling"></i> Eco-Friendliness</h4>
+                                            <div class="green-score">
+                                                <span class="score-val">A+</span>
+                                                <span class="label">Green Rating</span>
+                                            </div>
+                                            <p class="green-tip">Public transit routes optimized. Saved 14kg carbon footprint!</p>
+                                            <button onclick="openEcoCertificateModal()" style="margin-top: 8px; font-size: 0.68rem; padding: 5px 8px; border-radius: 4px; border: none; background: var(--accent-gradient); color: white; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; width: 100%; justify-content: center;">
+                                                <i class="fa-solid fa-award"></i> Claim Certificate
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+                
+                <!-- Tab: Saved Trips -->
+                <section id="saved-trips-tab" class="tab-panel">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-bookmark text-gradient"></i> Your Saved Route Plans</h2>
+                        <p>Access your offline saved trips and previously optimized configurations.</p>
+                    </div>
+                    <div class="saved-trips-grid" id="saved-trips-grid">
+                        <!-- Dynamically populated card items -->
+                    </div>
+                                </section>
+
+                <!-- Tab: Transit Booking Hub -->
+                <section id="booking-portal-tab" class="tab-panel">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-ticket text-gradient"></i> Transit Booking Hub</h2>
+                        <p>Search, compare, and instantly book flights or train tickets directly integrated with your travel itineraries.</p>
+                    </div>
+
+                    <div class="card glassmorphic" style="padding: 24px; margin-bottom: 24px;">
+                        <!-- Mode Selector Tabs -->
+                        <div style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border-glass); padding-bottom: 12px;">
+                            <button id="btn-mode-flight" onclick="switchBookingMode('flight')" class="btn btn-primary" style="font-size: 0.85rem; border-radius: 6px; padding: 10px 18px; display: inline-flex; align-items: center; gap: 8px; height: 38px;">
+                                <i class="fa-solid fa-plane-departure"></i> Flight Tickets
+                            </button>
+                            <button id="btn-mode-train" onclick="switchBookingMode('train')" class="btn btn-secondary" style="font-size: 0.85rem; border-radius: 6px; padding: 10px 18px; display: inline-flex; align-items: center; gap: 8px; height: 38px;">
+                                <i class="fa-solid fa-train"></i> Indian Railways (IRCTC)
+                            </button>
+                        </div>
+
+                        <!-- Booking Search Fields -->
+                        <form id="booking-search-form" onsubmit="searchTransits(event)" class="form-grid" style="gap: 16px;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Origin Station / Airport</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-map-pin"></i>
+                                        <input type="text" id="booking-origin" value="New Delhi (DEL)" placeholder="Enter departure city..." required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Destination Station / Airport</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-location-crosshairs"></i>
+                                        <input type="text" id="booking-dest" value="Jaipur (JAI)" placeholder="Enter arrival destination..." required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Departure Date</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-calendar-days"></i>
+                                        <input type="date" id="booking-date" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Travel Class / Coach</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-chair"></i>
+                                        <select id="booking-class" style="background: var(--bg-secondary); border: none; color: white; width: 100%; outline: none; font-size: 0.85rem; font-family: 'Plus Jakarta Sans', sans-serif;">
+                                            <option value="economy">Economy Class (Y)</option>
+                                            <option value="business">Business Class (C)</option>
+                                            <option value="first">First Class (F)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full" style="width: 100%; justify-content: center; height: 42px; font-size: 0.9rem;">
+                                <i class="fa-solid fa-magnifying-glass"></i> Search Available Options
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Search Results container -->
+                    <div id="booking-results-area" class="hidden" style="margin-top: 24px;">
+                        <h3 style="color: white; font-size: 1rem; margin-bottom: 12px; font-weight: 600;"><i class="fa-solid fa-list-check" style="color: var(--accent-secondary);"></i> Available Options for Selection</h3>
+                        <div id="booking-results-list" style="display: flex; flex-direction: column; gap: 12px;">
+                            <!-- Dynamically populated transit options cards -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab: Explore Gems -->
+                <section id="explore-tab" class="tab-panel">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-earth-asia text-gradient"></i> Discover Hidden Offbeat Gems</h2>
+                        <p>Explore less visited, high-potential tourist landmarks recommended by SafarAI to boost local economies.</p>
+                    </div>
+                    
+                    <!-- AI Photo Finder & Trivia Explorer Widget -->
+                    <div class="card glassmorphic" style="margin-bottom: 24px; padding: 20px;">
+                        <h3 style="font-size: 1.1rem; color: white; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; margin-top: 0;"><i class="fa-solid fa-wand-magic-sparkles text-gradient"></i> AI Indian Landmark Photo & Trivia Finder</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 15px;">Search any monument, city, or historic attraction in India to instantly retrieve its real photo and cultural history details.</p>
+                        
+                        <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+                            <input type="text" id="ai-explorer-search" placeholder="Type any place (e.g. Taj Mahal, Mysore Palace, Hampi, Munnar...)" style="flex-grow: 1; padding: 10px 14px; background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: 6px; color: white; outline: none; font-size: 0.85rem; font-family: 'Plus Jakarta Sans', sans-serif;">
+                            <button onclick="searchIndianLandmark()" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.85rem; border-radius: 6px; height: 38px;">
+                                <i class="fa-solid fa-magnifying-glass"></i> Search
+                            </button>
+                        </div>
+                        
+                        <!-- Search Result Panel (Hidden by default) -->
+                        <div id="ai-explorer-result" class="hidden" style="display: flex; flex-direction: column; gap: 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 8px; padding: 16px; margin-top: 10px; animation: fadeIn 0.4s ease-out;">
+                            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                <div style="width: 200px; height: 130px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-glass); flex-shrink: 0; box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
+                                    <img id="ai-explorer-img" src="" alt="Landmark Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+                                <div style="flex-grow: 1; min-width: 200px;">
+                                    <h4 id="ai-explorer-title" style="margin: 0 0 6px; color: white; font-size: 1.05rem;">Taj Mahal</h4>
+                                    <p id="ai-explorer-desc" style="margin: 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.4;"></p>
+                                    <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+                                        <button id="ai-explorer-speak-btn" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.7rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; height: auto;">
+                                            <i class="fa-solid fa-volume-high"></i> Speak Info
+                                        </button>
+                                        <button id="ai-explorer-pin-btn" class="btn btn-primary" style="padding: 4px 10px; font-size: 0.7rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; height: auto; box-shadow: none;">
+                                            <i class="fa-solid fa-map-pin"></i> Pin to Active Map
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="gems-grid" id="gems-grid">
+                        <!-- Static cards of offbeat places with nice hover effects -->
+                    </div>
+                </section>
+
+                <!-- Tab: Analytics Dashboard -->
+                <section id="analytics-tab" class="tab-panel">
+                    <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
+                        <div>
+                            <h2><i class="fa-solid fa-chart-line text-gradient"></i> Platform Analytics Dashboard</h2>
+                            <p>Simulating Tourism analytics for hackathon evaluation (ideal for showcasing scale and dashboard utility).</p>
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <select id="analytics-city-select" onchange="filterAnalyticsByCity()" style="background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; outline: none; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;">
+                                <option value="all">All India (Overview)</option>
+                                <option value="jaipur">Jaipur (Pink City)</option>
+                                <option value="goa">Goa (Coastal)</option>
+                                <option value="kerala">Kerala (Backwaters)</option>
+                                <option value="delhi">Delhi (National Capital)</option>
+                                <option value="agra">Agra (Taj Heritage)</option>
+                            </select>
+                            <button onclick="exportAnalyticsCSV()" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.8rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; height: 36px;">
+                                <i class="fa-solid fa-file-export"></i> Export Report
+                            </button>
+                        </div>
+                    </div>
+                    <div class="analytics-layout">
+                        <div class="analytics-metrics-grid">
+                            <div class="metric-card glassmorphic">
+                                <div class="metric-icon green"><i class="fa-solid fa-route"></i></div>
+                                <div>
+                                    <h5>Total Routes Optimized</h5>
+                                    <h3 id="analytics-routes-val">14,892</h3>
+                                    <span class="percentage positive"><i class="fa-solid fa-arrow-trend-up"></i> +12% this week</span>
+                                </div>
+                            </div>
+                            <div class="metric-card glassmorphic">
+                                <div class="metric-icon blue"><i class="fa-solid fa-wallet"></i></div>
+                                <div>
+                                    <h5>Estimated User Savings</h5>
+                                    <h3 id="analytics-savings-val">₹2,45,000</h3>
+                                    <span class="percentage positive"><i class="fa-solid fa-arrow-trend-up"></i> +8.4% average</span>
+                                </div>
+                            </div>
+                            <div class="metric-card glassmorphic">
+                                <div class="metric-icon purple"><i class="fa-solid fa-leaf"></i></div>
+                                <div>
+                                    <h5>CO2 Emissions Offset</h5>
+                                    <h3 id="analytics-co2-val">1,240 kg</h3>
+                                    <span class="percentage positive"><i class="fa-solid fa-arrow-trend-up"></i> 18.2 kg/trip avg</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="analytics-charts-grid">
+                            <div class="card glassmorphic">
+                                <h3>Most Popular Destinations Plotted</h3>
+                                <div class="chart-wrapper">
+                                    <canvas id="popularDestinationsChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="card glassmorphic">
+                                <h3>Travel Category Distribution</h3>
+                                <div class="chart-wrapper">
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- SOS Modal Dialog -->
+    <div class="modal-overlay hidden" id="sos-modal">
+        <div class="modal-card glassmorphic">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-circle-exclamation text-danger"></i> Tourism Safety & SOS Hub</h3>
+                <button class="btn-close" id="btn-close-sos"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-alert-desc">SafarAI has activated the emergency hub for tourist protection and safety mapping.</p>
+                
+                <div class="sos-actions-grid">
+                    <div class="sos-card danger">
+                        <h4>National Helplines</h4>
+                        <div class="sos-tel-row"><span>Police helpline:</span> <a href="tel:112">112</a></div>
+                        <div class="sos-tel-row"><span>Tourist helpline:</span> <a href="tel:1363">1363</a></div>
+                        <div class="sos-tel-row"><span>Medical Ambulance:</span> <a href="tel:102">102</a></div>
+                    </div>
+                    <div class="sos-card info">
+                        <h4>SOS Location Services</h4>
+                        <button class="btn btn-danger btn-full" id="btn-find-hospital" style="margin-bottom: 8px;">
+                            <i class="fa-solid fa-hospital"></i> Route nearest Hospital on Map
+                        </button>
+                        <button class="btn btn-secondary btn-full" onclick="generateEmergencySafetyPass()" style="border: 1px solid var(--border-glass); background: rgba(255,255,255,0.05); color: white; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            <i class="fa-solid fa-download"></i> Download Safety Pass
+                        </button>
+                        <p class="sos-tip" style="margin-top: 8px;">Calculates the shortest safe walking/driving corridor using active live mapping data.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ChatGPT-style SafarAI Agent Widget -->
+    <div class="chatbot-bubble" id="chatbot-trigger" style="position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; background: var(--accent-gradient); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4); z-index: 999; transition: var(--transition);">
+        <i class="fa-solid fa-robot"></i>
+    </div>
+    
+    <div class="chatbot-window hidden" id="chatbot-container" style="position: fixed; bottom: 100px; right: 30px; width: 380px; height: 520px; background-color: #0b0f19; border: 1px solid rgba(255,255,255,0.08); border-radius: var(--border-radius-lg); box-shadow: 0 10px 40px rgba(0,0,0,0.6); display: flex; flex-direction: column; z-index: 999; overflow: hidden; backdrop-filter: blur(20px);">
+        <!-- ChatGPT Header Style -->
+        <div class="chatbot-header" style="background: #111827; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="position: relative; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; font-size: 1rem; color: white;">
+                    <i class="fa-solid fa-compass"></i>
+                    <span style="position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: #10b981; border: 2px solid #111827;"></span>
+                </div>
+                <div>
+                    <h4 style="margin: 0; font-size: 0.9rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 6px;">SafarAI-GPT <span style="font-size: 0.65rem; background: rgba(99,102,241,0.2); color: var(--accent-primary); padding: 1px 5px; border-radius: 4px; font-weight: 600;">v2.6</span></h4>
+                    <p style="margin: 0; font-size: 0.68rem; color: #94a3b8;"><i class="fa-solid fa-bolt" style="color: #eab308; font-size: 0.6rem;"></i> Safar-GPT-4o Engine Active</p>
+                </div>
+            </div>
+            <button class="btn-close" id="btn-close-chat" style="color: #94a3b8; background: none; border: none; cursor: pointer; font-size: 1.2rem; transition: var(--transition);"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <!-- Messages Area -->
+        <div class="chatbot-messages" id="chatbot-messages" style="flex-grow: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 0.82rem; color: var(--text-main); scroll-behavior: smooth; background: #0c111d;">
+            <!-- Welcome block -->
+            <div id="chat-welcome-screen" style="display: flex; flex-direction: column; gap: 16px; text-align: center; padding: 20px 10px;">
+                <div style="font-size: 2.2rem; color: var(--accent-primary);"><i class="fa-solid fa-compass fa-spin-hover"></i></div>
+                <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700; color: white;">How can I help you plan?</h3>
+                <p style="margin: 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.4;">Ask for custom itineraries, local tips, weather guides, or travel checklists across India.</p>
+                
+                <!-- Suggestion Chips -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+                    <div class="chat-suggest-chip" onclick="triggerChatPreset('Create a Jaipur Heritage tour')" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); padding: 10px; border-radius: 8px; font-size: 0.72rem; color: #cbd5e1; cursor: pointer; text-align: left; transition: var(--transition); line-height: 1.3;">
+                        <strong>Jaipur Tour</strong>
+                        <div style="color: #64748b; font-size: 0.65rem; margin-top: 2px;">Plan local heritage spots</div>
+                    </div>
+                    <div class="chat-suggest-chip" onclick="triggerChatPreset('List cultural greetings in Hindi')" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); padding: 10px; border-radius: 8px; font-size: 0.72rem; color: #cbd5e1; cursor: pointer; text-align: left; transition: var(--transition); line-height: 1.3;">
+                        <strong>Hindi Greetings</strong>
+                        <div style="color: #64748b; font-size: 0.65rem; margin-top: 2px;">Learn key local words</div>
+                    </div>
+                    <div class="chat-suggest-chip" onclick="triggerChatPreset('Show packing list details')" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); padding: 10px; border-radius: 8px; font-size: 0.72rem; color: #cbd5e1; cursor: pointer; text-align: left; transition: var(--transition); line-height: 1.3;">
+                        <strong>Packing Guide</strong>
+                        <div style="color: #64748b; font-size: 0.65rem; margin-top: 2px;">Core essentials checklist</div>
+                    </div>
+                    <div class="chat-suggest-chip" onclick="triggerChatPreset('Safety tips for solo travel')" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); padding: 10px; border-radius: 8px; font-size: 0.72rem; color: #cbd5e1; cursor: pointer; text-align: left; transition: var(--transition); line-height: 1.3;">
+                        <strong>Safety & SOS</strong>
+                        <div style="color: #64748b; font-size: 0.65rem; margin-top: 2px;">Emergency tips & help</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Input Area (ChatGPT-4o Style with Voice Mic & Stream Trigger) -->
+        <div class="chatbot-input-area" style="padding: 12px 14px; border-top: 1px solid rgba(255,255,255,0.08); background-color: #111827; display: flex; align-items: center; gap: 8px;">
+            <button type="button" id="btn-mic-chat" onclick="toggleChatVoiceMic()" style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #10b981; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition);" title="Voice Search (Speech to Text)">
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+            <input type="text" id="chatbot-input" placeholder="Ask SafarAI-GPT (Voice or Text)..." style="flex-grow: 1; padding: 10px 14px; background: #1f2937; border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; color: #f8fafc; font-size: 0.82rem; outline: none; transition: var(--transition);">
+            <button class="btn btn-primary" id="btn-send-chat" style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0; background: var(--accent-gradient); border: none; cursor: pointer;" title="Send Message">
+                <i class="fa-solid fa-arrow-up"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Live Luxury Hotel Booking Modal (Upgraded with Photos, Video Tour, Map & Guest Details) -->
+    <div class="modal-overlay hidden" id="hotel-booking-modal" style="z-index: 1000; backdrop-filter: blur(16px);">
+        <div class="modal-card glassmorphic" style="max-width: 760px; max-height: 92vh; overflow-y: auto; padding: 24px; border: 1.5px solid rgba(212, 175, 55, 0.45);">
+            <!-- Modal Header with Verified Ratings & Quick Map Action -->
+            <div class="modal-header" style="border-bottom: 1px solid var(--border-glass); padding-bottom: 12px; margin-bottom: 12px;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <h3 style="margin: 0; font-size: 1.25rem;"><i class="fa-solid fa-hotel text-gradient"></i> <span id="booking-hotel-name-display">Luxury Heritage Stay</span></h3>
+                        <span style="background: rgba(212, 175, 55, 0.2); border: 1px solid #d4af37; color: #d4af37; font-size: 0.65rem; font-weight: 800; padding: 2px 8px; border-radius: 20px; text-transform: uppercase;">5-Star Verified Stay</span>
+                        <span style="color: #f59e0b; font-size: 0.78rem; font-weight: 700;"><i class="fa-solid fa-star"></i> 4.8/5 (340+ Reviews)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px; font-size: 0.76rem; color: var(--text-muted); flex-wrap: wrap;">
+                        <span><i class="fa-solid fa-location-dot" style="color: #10b981;"></i> <span id="hotel-location-text">City Heritage Quarter</span> &bull; 1.2 km from Tourist Center</span>
+                        <button type="button" onclick="showCurrentHotelOnMap()" style="background: rgba(16,185,129,0.15); border: 1px solid var(--success); color: var(--success); font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 700;">
+                            <i class="fa-solid fa-map-location-dot"></i> View Live on Map
+                        </button>
+                    </div>
+                </div>
+                <button class="btn-close" onclick="closeBookingModal('hotel-booking-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Live High Demand Urgency Alert -->
+            <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 6px; padding: 6px 12px; margin-bottom: 14px; font-size: 0.72rem; color: #fca5a5; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                <span><i class="fa-solid fa-fire-flame-curved" style="color: #ef4444;"></i> <strong>High Demand!</strong> Only 2 rooms remaining for your selected dates.</span>
+                <span style="color: #f59e0b; font-weight: 700;"><i class="fa-solid fa-eye"></i> 14 travelers looking now</span>
+            </div>
+
+            <div class="modal-body" style="padding: 0;">
+                <!-- Media Showcase: Photos vs Video Walkthrough Tabs -->
+                <div style="margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+                        <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Accommodation Media & Suite Tour</span>
+                        <div style="display: flex; gap: 6px;">
+                            <button type="button" class="hotel-media-tab-btn active" id="btn-hotel-media-photos" onclick="switchHotelMediaTab('photos')">
+                                <i class="fa-solid fa-images"></i> Photo Gallery (4 Views)
+                            </button>
+                            <button type="button" class="hotel-media-tab-btn" id="btn-hotel-media-video" onclick="switchHotelMediaTab('video')">
+                                <i class="fa-solid fa-video"></i> HD Video Walkthrough
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Photos View Container -->
+                    <div id="hotel-photos-container" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-glass); border-radius: 10px; padding: 10px;">
+                        <div style="position: relative; height: 230px; border-radius: 8px; overflow: hidden; margin-bottom: 10px;">
+                            <img id="hotel-main-display-img" src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=1000&auto=format&fit=crop&q=80" style="width: 100%; height: 100%; object-fit: cover; transition: all 0.3s ease;" alt="Hotel Suite Showcase">
+                            <span id="hotel-photo-caption" style="position: absolute; bottom: 10px; left: 12px; background: rgba(15,23,42,0.85); border: 1px solid var(--border-glass); color: white; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; backdrop-filter: blur(6px);">
+                                🛏️ Master Suite & King Bed View
+                            </span>
+                            
+                            <!-- Ambient Lighting Filters Toggle -->
+                            <div style="position: absolute; top: 10px; right: 12px; display: flex; gap: 4px; background: rgba(15,23,42,0.85); border: 1px solid var(--border-glass); padding: 3px 6px; border-radius: 20px; backdrop-filter: blur(6px);">
+                                <button type="button" onclick="setRoomLighting('day')" style="background: transparent; border: none; color: #f59e0b; cursor: pointer; font-size: 0.72rem;" title="Daylight View"><i class="fa-solid fa-sun"></i></button>
+                                <button type="button" onclick="setRoomLighting('sunset')" style="background: transparent; border: none; color: #ec4899; cursor: pointer; font-size: 0.72rem;" title="Sunset Mood"><i class="fa-solid fa-mountain-sun"></i></button>
+                                <button type="button" onclick="setRoomLighting('night')" style="background: transparent; border: none; color: #a855f7; cursor: pointer; font-size: 0.72rem;" title="Ambient Night View"><i class="fa-solid fa-moon"></i></button>
+                            </div>
+                        </div>
+                        <!-- Thumbnail selector row -->
+                        <div style="display: flex; gap: 10px; justify-content: flex-start; overflow-x: auto; padding-bottom: 4px;">
+                            <img class="hotel-thumb-item active" src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=300&auto=format&fit=crop&q=60" onclick="changeHotelMainPhoto(this, '🛏️ Master Suite & King Bed View')" alt="Suite View">
+                            <img class="hotel-thumb-item" src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=300&auto=format&fit=crop&q=60" onclick="changeHotelMainPhoto(this, '🛋️ Luxury Living Lounge & Balcony')" alt="Lounge View">
+                            <img class="hotel-thumb-item" src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=300&auto=format&fit=crop&q=60" onclick="changeHotelMainPhoto(this, '🛁 Marble Bathroom & Rain Shower')" alt="Bathroom View">
+                            <img class="hotel-thumb-item" src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=300&auto=format&fit=crop&q=60" onclick="changeHotelMainPhoto(this, '🏊 Infinity Rooftop Pool & Sunset Deck')" alt="Pool View">
+                        </div>
+                    </div>
+
+                    <!-- Video View Container (hidden by default) -->
+                    <div id="hotel-video-container" class="hidden" style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-glass); border-radius: 10px; padding: 12px; text-align: center;">
+                        <video id="hotel-video-player" controls autoplay muted loop playsinline webkit-playsinline preload="auto" style="width: 100%; height: 240px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.4); background: #000;" poster="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800">
+                            <source src="hotel_tour.mp4" type="video/mp4">
+                            <source src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Porto_Santo_Maria_hotel_room_tour_in_Funchal%2C_Madeira.webm" type="video/webm">
+                            <source src="https://upload.wikimedia.org/wikipedia/commons/b/b2/Een_paar_checken_in_bij_hotel_Daiwa_Roynet_Osaka-Kitahama%2C_gaan_hun_Junior_Suite_kamer_op_de_elfde_verdieping_binnen%2C_-1_december_2022.webm" type="video/webm">
+                            Your browser does not support HTML5 video streaming.
+                        </video>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; flex-wrap: wrap; gap: 6px;">
+                            <span style="font-size: 0.74rem; color: var(--text-muted);"><i class="fa-solid fa-circle-play" style="color: #10b981;"></i> 4K Walkthrough Video Tour of Deluxe Suite & Hotel Amenities</span>
+                            <button type="button" onclick="playHotelVideoManual()" style="background: var(--accent-gradient); border: none; color: white; padding: 5px 14px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 10px rgba(16,185,129,0.3);">
+                                <i class="fa-solid fa-play"></i> Play Video Tour
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="hotel-booking-form" onsubmit="triggerSimulatedPayment(event, 'hotel')">
+                    <input type="hidden" id="booking-hotel-name">
+                    <input type="hidden" id="booking-hotel-room" value="standard">
+
+                    <!-- Section: Visual Room Category Cards -->
+                    <div style="margin-bottom: 16px;">
+                        <label style="font-size: 0.8rem; font-weight: 700; color: white; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                            <span><i class="fa-solid fa-door-open text-gradient"></i> Select Room Category</span>
+                            <span style="font-size: 0.7rem; color: var(--success); font-weight: 600;">Click any card to select</span>
+                        </label>
+
+                        <div class="hotel-room-cards-grid">
+                            <!-- Room 1: Standard Deluxe -->
+                            <div class="hotel-room-card selected" id="room-card-standard" onclick="selectRoomCard('standard', 0)">
+                                <img src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=400&auto=format&fit=crop&q=60" class="hotel-room-img" alt="Standard Room">
+                                <h5 style="margin: 0 0 4px; font-size: 0.86rem; color: white; font-weight: 700;">Standard Deluxe Room</h5>
+                                <div style="font-size: 0.72rem; color: #10b981; font-weight: 700; margin-bottom: 6px;" id="room-price-standard">₹Base Price / night</div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); line-height: 1.4; flex-grow: 1;">
+                                    <div><i class="fa-solid fa-bed"></i> Queen Size Bed</div>
+                                    <div><i class="fa-solid fa-wifi"></i> Free High-Speed Wi-Fi</div>
+                                    <div><i class="fa-solid fa-mug-saucer"></i> Complimentary Breakfast</div>
+                                </div>
+                            </div>
+
+                            <!-- Room 2: Executive Balcony Suite -->
+                            <div class="hotel-room-card" id="room-card-deluxe" onclick="selectRoomCard('deluxe', 1200)">
+                                <span class="room-badge">Popular</span>
+                                <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=400&auto=format&fit=crop&q=60" class="hotel-room-img" alt="Executive Suite">
+                                <h5 style="margin: 0 0 4px; font-size: 0.86rem; color: white; font-weight: 700;">Executive Balcony Suite</h5>
+                                <div style="font-size: 0.72rem; color: #d4af37; font-weight: 700; margin-bottom: 6px;">+₹1,200 / night</div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); line-height: 1.4; flex-grow: 1;">
+                                    <div><i class="fa-solid fa-bed"></i> King Bed & Balcony</div>
+                                    <div><i class="fa-solid fa-city"></i> Panoramic City View</div>
+                                    <div><i class="fa-solid fa-bath"></i> Marble Bathtub + Pool Access</div>
+                                </div>
+                            </div>
+
+                            <!-- Room 3: Presidential Luxury Villa -->
+                            <div class="hotel-room-card" id="room-card-luxury" onclick="selectRoomCard('luxury', 3500)">
+                                <span class="room-badge" style="background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%); color: white;">VIP Villa</span>
+                                <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=400&auto=format&fit=crop&q=60" class="hotel-room-img" alt="Presidential Villa">
+                                <h5 style="margin: 0 0 4px; font-size: 0.86rem; color: white; font-weight: 700;">Presidential Luxury Villa</h5>
+                                <div style="font-size: 0.72rem; color: #ec4899; font-weight: 700; margin-bottom: 6px;">+₹3,500 / night</div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); line-height: 1.4; flex-grow: 1;">
+                                    <div><i class="fa-solid fa-crown"></i> King Suite + Private Lounge</div>
+                                    <div><i class="fa-solid fa-utensils"></i> All 3 Gourmet Meals Included</div>
+                                    <div><i class="fa-solid fa-taxi"></i> Free Private Airport Cab Pickup</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stay Parameters: Dates & Count -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.74rem;"><i class="fa-solid fa-calendar-day"></i> Check-in Date</label>
+                            <input type="date" id="booking-hotel-checkin" required style="background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; width: 100%; padding: 7px 10px; border-radius: 6px; font-size: 0.78rem;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.74rem;"><i class="fa-solid fa-moon"></i> Total Nights</label>
+                            <input type="number" id="booking-hotel-nights" min="1" max="14" value="2" onchange="recalculateHotelPrice()" required style="background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; width: 100%; padding: 7px 10px; border-radius: 6px; font-size: 0.78rem;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.74rem;"><i class="fa-solid fa-user-group"></i> Guests (Max 4)</label>
+                            <input type="number" id="booking-hotel-guests" min="1" max="4" value="2" onchange="recalculateHotelPrice()" required style="background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; width: 100%; padding: 7px 10px; border-radius: 6px; font-size: 0.78rem;">
+                        </div>
+                    </div>
+
+                    <!-- Primary Guest Information Form -->
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 8px; padding: 12px; margin-bottom: 14px;">
+                        <h5 style="margin: 0 0 8px; font-size: 0.78rem; color: #10b981; text-transform: uppercase; font-weight: 700;">
+                            <i class="fa-solid fa-id-card"></i> Primary Guest Details (For E-Voucher)
+                        </h5>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 8px;">
+                            <div>
+                                <label style="font-size: 0.7rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Guest Full Name *</label>
+                                <input type="text" id="booking-guest-name" placeholder="e.g. Ramesh Sharma" required style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; outline: none;">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.7rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Mobile Number *</label>
+                                <input type="tel" id="booking-guest-phone" placeholder="e.g. +91 98765 43210" required style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; outline: none;">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.7rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Email Address *</label>
+                                <input type="email" id="booking-guest-email" placeholder="voucher@example.com" required style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; outline: none;">
+                            </div>
+                        </div>
+
+                        <!-- Special Requests Checkboxes & VIP Upgrades -->
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 0.7rem; color: var(--text-muted);">
+                            <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                                <input type="checkbox" id="req-early-checkin" onchange="recalculateHotelPrice()"> Early Check-in (11:00 AM)
+                            </label>
+                            <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                                <input type="checkbox" id="req-airport-cab" onchange="recalculateHotelPrice()"> Airport Pickup Cab (+₹450)
+                            </label>
+                            <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #d4af37; font-weight: 700;">
+                                <input type="checkbox" id="req-champagne" onchange="recalculateHotelPrice()"> 🍾 Welcome Champagne Basket (+₹350)
+                            </label>
+                            <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #ec4899; font-weight: 700;">
+                                <input type="checkbox" id="req-candlelight" onchange="recalculateHotelPrice()"> 🕯️ Candlelight Terrace Setup (+₹750)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Live Promo / Coupon Code Discount Engine -->
+                    <div style="background: rgba(212, 175, 55, 0.05); border: 1px dashed rgba(212, 175, 55, 0.35); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-grow: 1;">
+                            <i class="fa-solid fa-tag" style="color: #d4af37; font-size: 1.1rem;"></i>
+                            <div style="flex-grow: 1;">
+                                <div style="display: flex; gap: 6px;">
+                                    <input type="text" id="hotel-promo-code" placeholder="Enter Coupon (e.g. SAFAR10, ROUND2, SIH2026)" style="text-transform: uppercase; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.74rem; flex-grow: 1; outline: none;">
+                                    <button type="button" onclick="applyHotelPromo()" class="btn btn-secondary" style="padding: 5px 12px; font-size: 0.72rem; border-radius: 4px; height: 28px; white-space: nowrap; font-weight: 700;">
+                                        Apply Coupon
+                                    </button>
+                                </div>
+                                <div id="hotel-promo-feedback" style="font-size: 0.68rem; color: #10b981; margin-top: 3px; font-weight: 600; display: none;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Price Calculation & Settlement Bar -->
+                    <div style="background: rgba(15, 23, 42, 0.8); padding: 14px 18px; border-radius: 8px; border: 1px solid var(--border-glass); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <span style="font-size: 0.76rem; color: var(--text-muted); display: block;">Total Payable (All Inclusive):</span>
+                            <div style="font-size: 0.68rem; color: #94a3b8;" id="hotel-price-breakdown-text">Base ₹0 &bull; Taxes Included</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-size: 1.45rem; font-weight: 800; color: #10b981;" id="booking-hotel-total">₹0</span>
+                            <span style="display: block; font-size: 0.64rem; color: #10b981; font-weight: 700;">✔ 100% Free Cancellation within 24h</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full" style="width: 100%; justify-content: center; font-size: 1rem; padding: 12px; font-weight: 700; box-shadow: 0 4px 20px rgba(16,185,129,0.35);">
+                        <i class="fa-solid fa-lock"></i> Proceed to Secure Bank / UPI Settlement
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Bus & Intercity Transit Seat Selection Modal -->
+    <div class="modal-overlay hidden" id="bus-booking-modal" style="z-index: 1000; backdrop-filter: blur(16px);">
+        <div class="modal-card glassmorphic" style="max-width: 620px; max-height: 92vh; overflow-y: auto; border: 1.5px solid rgba(16, 185, 129, 0.45);">
+            <div class="modal-header" style="border-bottom: 1px solid var(--border-glass); padding-bottom: 10px; margin-bottom: 12px;">
+                <div>
+                    <h3 style="margin: 0; font-size: 1.2rem;"><i class="fa-solid fa-bus text-gradient"></i> <span id="booking-bus-name-title">Delhi-Jaipur Multi-Axle Volvo</span></h3>
+                    <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <span><i class="fa-solid fa-clock" style="color: #10b981;"></i> Departs: 07:30 AM &bull; 5h 30m Duration</span>
+                        <span style="background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #10b981; padding: 1px 6px; border-radius: 4px; font-weight: 700;">GPS Live Tracked</span>
+                    </div>
+                </div>
+                <button class="btn-close" onclick="closeBookingModal('bus-booking-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Live Vehicle Tracking & Eco Badge -->
+            <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; font-size: 0.72rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <span style="color: #10b981; font-weight: 700;"><i class="fa-solid fa-seedling"></i> Eco Choice: Saves 34.2 kg CO₂ vs Car (+340 Eco Points)</span>
+                <span style="color: #38bdf8; font-weight: 700;"><i class="fa-solid fa-location-crosshairs"></i> Platform 4 &bull; On Time</span>
+            </div>
+
+            <div class="modal-body" style="padding: 0;">
+                <!-- Deck Selector Tabs (Lower Berth vs Upper Berth) -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                    <span style="font-size: 0.76rem; font-weight: 700; color: white; text-transform: uppercase; letter-spacing: 0.5px;">Interactive Deck & Seat Grid</span>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" class="hotel-media-tab-btn active" id="btn-deck-lower" onclick="switchBusDeck('lower')" style="font-size: 0.72rem; padding: 4px 10px;">
+                            <i class="fa-solid fa-layer-group"></i> Lower Deck (L1-L12)
+                        </button>
+                        <button type="button" class="hotel-media-tab-btn" id="btn-deck-upper" onclick="switchBusDeck('upper')" style="font-size: 0.72rem; padding: 4px 10px;">
+                            <i class="fa-solid fa-bed"></i> Upper Sleeper (U1-U12)
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 15px;">
+                    <!-- Seat grid container -->
+                    <div style="flex-grow: 1; background: rgba(0,0,0,0.3); padding: 14px; border-radius: 12px; border: 1px solid var(--border-glass); max-width: 290px; margin: 0 auto;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; font-weight: 700; border-bottom: 1px solid var(--border-glass); padding-bottom: 6px;">
+                            <span><i class="fa-solid fa-dharmachakra"></i> Driver / Steering</span>
+                            <span id="bus-deck-label" style="color: #10b981;">Lower Deck</span>
+                        </div>
+                        
+                        <div id="bus-seat-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; justify-items: center;">
+                            <!-- Dynamically generated seats -->
+                        </div>
+                    </div>
+                    
+                    <!-- Stats & Amenities Column -->
+                    <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 200px;">
+                        <div>
+                            <h4 id="booking-bus-name" style="font-size: 1.02rem; font-weight: 800; color: white; margin-bottom: 6px;">Delhi-Agra Volvo Sleeper</h4>
+                            <p style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 12px;"><i class="fa-solid fa-location-arrow" style="color: #10b981;"></i> Air Suspended Luxury Coach</p>
+
+                            <!-- Bus Amenities Badges -->
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; font-size: 0.68rem; color: var(--text-muted);">
+                                <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-glass);"><i class="fa-solid fa-plug" style="color: #f59e0b;"></i> USB Charging</span>
+                                <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-glass);"><i class="fa-solid fa-wifi" style="color: #38bdf8;"></i> Free Bus Wi-Fi</span>
+                                <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-glass);"><i class="fa-solid fa-bottle-water" style="color: #10b981;"></i> Free Water</span>
+                            </div>
+                            
+                            <div style="font-size: 0.75rem; display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px;">
+                                <div style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--border-glass); border-radius: 3px;"></span> Available Seat / Sleeper</div>
+                                <div style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: var(--accent-gradient); border-radius: 3px;"></span> Your Selection</div>
+                                <div style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #374151; border-radius: 3px; cursor: not-allowed;"></span> Booked (Sold Out)</div>
+                            </div>
+                            
+                            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); padding: 10px 12px; border-radius: 8px; font-size: 0.78rem; line-height: 1.5; margin-bottom: 14px;">
+                                Selected Seat(s): <strong id="selected-seats-list" style="color: #10b981; word-break: break-all;">None</strong><br>
+                                Total Seat Count: <strong id="selected-seats-count" style="color: white;">0</strong>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Total Transit Fare:</span>
+                                <span style="font-size: 1.3rem; font-weight: 800; color: #10b981;" id="booking-bus-total">₹0</span>
+                            </div>
+                            <button onclick="triggerSimulatedPayment(null, 'bus')" class="btn btn-primary btn-full" id="btn-pay-bus" disabled style="width: 100%; justify-content: center; font-size: 0.9rem; padding: 10px; font-weight: 700;">
+                                <i class="fa-solid fa-ticket"></i> Reserve Transit Seats & Pay
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unified UPI Payment Gateway Simulator -->
+    <div class="modal-overlay hidden" id="payment-booking-modal" style="z-index: 1100; backdrop-filter: blur(24px);">
+        <div class="modal-card glassmorphic" style="max-width: 380px; text-align: center; padding: 30px;">
+            <div id="payment-gate-scan">
+                <h3 style="font-size: 1.2rem; font-weight: 800; color: white; margin-bottom: 8px;"><i class="fa-solid fa-qrcode text-gradient"></i> Scan UPI to Pay</h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 18px;">Open PhonePe, GPay, or Paytm to complete transaction.</p>
+                
+                <!-- Beautiful animated simulated QR Code -->
+                <div style="background: white; padding: 15px; border-radius: 12px; width: 190px; height: 190px; margin: 0 auto 18px; border: 4px solid var(--accent-primary); display: flex; align-items: center; justify-content: center; position: relative;">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=upi://pay?pa=safarai@upi%26pn=SafarAI%26mc=0000%26tr=123456%26tn=TravelGenei%2520Booking" style="width: 100%; height: 100%;" alt="Payment QR Code">
+                    <!-- Laser scanning bar animation -->
+                    <div style="position: absolute; left: 0; right: 0; height: 3px; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: qr-laser 2.2s linear infinite;"></div>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); padding: 10px; border-radius: 6px; font-size: 0.8rem; margin-bottom: 18px;">
+                    Amount Due: <strong style="color: #10b981; font-size: 1rem;" id="payment-gate-amount">₹0</strong>
+                </div>
+                
+                <button onclick="confirmTransactionPay()" class="btn btn-primary btn-full" style="width: 100%; justify-content: center; font-size: 0.9rem; padding: 10px;">
+                    <i class="fa-solid fa-circle-check"></i> Simulate Payment Success
+                </button>
+            </div>
+            
+            <!-- Process validation loader (hidden by default) -->
+            <div id="payment-gate-loading" class="hidden" style="padding: 20px 0;">
+                <div style="font-size: 3rem; color: var(--accent-secondary); margin-bottom: 16px;"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                <h4 style="font-weight: 700; color: white; margin-bottom: 8px;">Processing Secure Transaction</h4>
+                <p style="font-size: 0.74rem; color: var(--text-muted);">Verifying details with bank server. Do not close or refresh this tab...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Booking Ticket Voucher Modal -->
+    <div class="modal-overlay hidden" id="ticket-success-modal" style="z-index: 1200; overflow-y: auto;">
+        <div class="modal-card glassmorphic" style="max-width: 500px; padding: 25px; margin-top: 30px; margin-bottom: 30px;">
+            <div style="text-align: center; margin-bottom: 18px;">
+                <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(16,185,129,0.15); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 10px;">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3 style="font-size: 1.3rem; font-weight: 800; color: white; margin-bottom: 4px;">Booking Confirmed!</h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted);">Voucher generated successfully. Safe travels!</p>
+            </div>
+            
+            <!-- The Ticket Graphic Card -->
+            <div id="printable-ticket-voucher" style="background: white; border-radius: 12px; color: #0f172a; font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 2px dashed #cbd5e1;">
+                <div style="background: var(--accent-gradient); padding: 16px 20px; color: white; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h4 style="margin: 0; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.5px;">TRAVELGENEI VOUCHER</h4>
+                        <span style="font-size: 0.65rem; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-top: 4px; display: inline-block;" id="ticket-ref-id">REF: TG-8931254</span>
+                    </div>
+                    <div style="font-size: 1.4rem; opacity: 0.9;"><i class="fa-solid fa-plane-departure"></i></div>
+                </div>
+                
+                <div style="padding: 20px;">
+                    <h5 style="margin: 0 0 4px; font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 700;" id="ticket-type-label">Accommodation Ticket</h5>
+                    <h3 style="margin: 0 0 14px; font-size: 1.2rem; font-weight: 800; color: #0f172a;" id="ticket-destination-title">Jaipur Royal Palace Inn</h3>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.78rem; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 12px 0; margin-bottom: 14px;">
+                        <div>
+                            <span style="color: #64748b; font-size: 0.68rem; display: block;">Check-in / Date</span>
+                            <strong id="ticket-date-val">24th Aug 2026</strong>
+                        </div>
+                        <div>
+                            <span style="color: #64748b; font-size: 0.68rem; display: block;">Details / Seats</span>
+                            <strong id="ticket-details-val">Standard Room (2 Guests)</strong>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="color: #64748b; font-size: 0.68rem; display: block;">Paid Amount</span>
+                            <strong style="color: #10b981; font-size: 1.2rem; font-weight: 800;" id="ticket-cost-val">₹4,800.00</strong>
+                        </div>
+                        
+                        <!-- Mini Barcode representation -->
+                        <div style="text-align: right;">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=VoucherConfirmed-12345" style="width: 50px; height: 50px;" alt="Voucher QR">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+                <button class="btn btn-secondary" style="flex: 1; border: 1px solid var(--border-glass);" onclick="printTicketVoucher()"><i class="fa-solid fa-print"></i> Print Voucher</button>
+                <button class="btn" style="flex: 1; background: #25D366; color: white; border: none; font-weight: 700; cursor: pointer;" onclick="shareVoucherWhatsApp()"><i class="fa-brands fa-whatsapp"></i> Share WhatsApp</button>
+                <button class="btn btn-primary" style="flex: 1;" onclick="closeBookingModal('ticket-success-modal')"><i class="fa-solid fa-circle-check"></i> Done & Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Laser Animation CSS and Seat styles -->
+    <style>
+        @keyframes qr-laser {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+        .bus-seat {
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border-glass);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .bus-seat:hover {
+            border-color: #6366f1;
+            transform: scale(1.05);
+        }
+        .bus-seat.selected {
+            background: var(--accent-gradient);
+            color: white;
+            border-color: transparent;
+        }
+        .bus-seat.booked {
+            background: #374151;
+            color: #6b7280;
+            cursor: not-allowed;
+            border-color: transparent;
+            pointer-events: none;
+        }
+    </style>
+
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Chart.js for beautiful charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Eco Traveler Certificate Modal -->
+    <div class="modal-overlay hidden" id="eco-certificate-modal" style="z-index: 1200; overflow-y: auto;">
+        <div class="modal-card glassmorphic" style="max-width: 550px; padding: 25px; margin-top: 30px; margin-bottom: 30px;">
+            <div style="text-align: center; margin-bottom: 18px;">
+                <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(16,185,129,0.15); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 10px;">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <h3 style="font-size: 1.3rem; font-weight: 800; color: white; margin-bottom: 4px;">Green Traveler Award</h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted);">Thank you for helping offset the carbon footprint!</p>
+            </div>
+            
+            <!-- Certificate Graphic Card -->
+            <div id="printable-eco-certificate" style="background: #fcfbf7; border: 8px double #d4af37; padding: 30px; color: #1e293b; font-family: 'Georgia', serif; text-align: center; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); position: relative;">
+                <!-- Decorative Border Lines -->
+                <div style="border: 1px solid #d4af37; padding: 15px;">
+                    <h2 style="font-family: 'Times New Roman', Times, serif; font-weight: bold; font-size: 1.6rem; color: #15803d; margin: 0 0 10px 0; letter-spacing: 1px;">ECO-TRAVELER CERTIFICATE</h2>
+                    <p style="font-size: 0.8rem; font-style: italic; color: #64748b; margin: 0 0 20px 0;">Awarded by SafarAI Tourism Council</p>
+                    
+                    <p style="font-size: 0.82rem; margin: 0 0 5px 0; color: #475569;">This certifies that</p>
+                    <h3 style="font-size: 1.4rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; color: #0f172a; margin: 0 0 15px 0; border-bottom: 2px solid #e2e8f0; display: inline-block; padding: 0 30px 4px 30px;" id="cert-user-name">GOSWAMI TEAMS</h3>
+                    
+                    <p style="font-size: 0.85rem; line-height: 1.6; color: #334155; max-width: 420px; margin: 0 auto 20px auto;">
+                        Has successfully planned and optimized an eco-conscious travel route using SafarAI, saving an estimated <strong style="color: #166534;" id="cert-co2-saved">14.0 kg</strong> of Carbon Dioxide (CO2) emissions through green transit routing.
+                    </p>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; font-size: 0.76rem; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+                        <div style="text-align: left;">
+                            <span style="display: block; color: #64748b; font-size: 0.65rem;">DATE ISSUED</span>
+                            <strong id="cert-date-val">24th Aug 2026</strong>
+                        </div>
+                        <div>
+                            <!-- Green Seal Graphic -->
+                            <div style="width: 48px; height: 48px; border-radius: 50%; border: 2px dashed #15803d; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #15803d; font-weight: 700; transform: rotate(-10deg);">
+                                APPROVED
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="display: block; color: #64748b; font-size: 0.65rem;">VERIFICATION CODE</span>
+                            <strong>SF-EC-903254</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-secondary" style="flex-grow: 1; border: 1px solid var(--border-glass);" onclick="printEcoCertificate()"><i class="fa-solid fa-print"></i> Download / Print</button>
+                <button class="btn btn-primary" style="flex-grow: 1;" onclick="closeBookingModal('eco-certificate-modal')"><i class="fa-solid fa-circle-xmark"></i> Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 360 Virtual Tour Explorer Modal -->
+    <div class="modal-overlay hidden" id="vr-tour-modal" style="z-index: 1200; overflow-y: auto;">
+        <div class="modal-card glassmorphic" style="max-width: 650px; padding: 20px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-street-view text-gradient"></i> 360° Virtual Tour Explorer</h3>
+                <button class="btn-close" onclick="closeBookingModal('vr-tour-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding-top: 10px;">
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;" id="vr-tour-title">Viewing historic panoramic architecture details.</p>
+                
+                <!-- Panoramic Container -->
+                <div id="vr-panoramic-container" style="width: 100%; height: 320px; overflow: hidden; border-radius: 12px; border: 1px solid var(--border-glass); position: relative; cursor: grab;">
+                    <!-- Very wide image to simulate 360 scrolling -->
+                    <img id="vr-panoramic-img" src="https://images.unsplash.com/photo-1599661046289-e31897846e41?w=1600" style="height: 100%; width: auto; position: absolute; left: -200px; top: 0; object-fit: cover; user-select: none; pointer-events: none; transition: 0.1s ease-out;">
+                    
+                    <!-- VR controls overlay -->
+                    <div style="position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; background: rgba(0,0,0,0.6); padding: 6px 12px; border-radius: 20px; backdrop-filter: blur(10px); border: 1px solid var(--border-glass);">
+                        <button onclick="panVRImg('left')" style="background: none; border: none; color: white; cursor: pointer; font-size: 0.9rem; padding: 4px;"><i class="fa-solid fa-chevron-left"></i></button>
+                        <span style="font-size: 0.65rem; color: #94a3b8; align-self: center; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;"><i class="fa-solid fa-rotate"></i> Drag / Pan View</span>
+                        <button onclick="panVRImg('right')" style="background: none; border: none; color: white; cursor: pointer; font-size: 0.9rem; padding: 4px;"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPI Payment Settlement Modal -->
+    <div class="auth-overlay hidden" id="upi-payment-modal">
+        <div class="auth-card glassmorphic" style="text-align: center; max-width: 360px; padding: 24px;">
+            <div class="auth-header" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+                <div class="logo-icon" style="background: var(--success); display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 8px; font-size: 1.5rem; color: white;"><i class="fa-solid fa-qrcode"></i></div>
+                <h3 id="upi-modal-title" style="font-size: 1.15rem; margin-top: 12px; color: white; margin-bottom: 4px;">UPI Settlement</h3>
+                <p id="upi-modal-subtitle" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">Scan this code to settle group travel dues instantly.</p>
+            </div>
+            
+            <div style="margin: 20px auto; width: 160px; height: 160px; background: white; padding: 8px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;">
+                <img id="upi-qr-image" src="" alt="UPI Settlement QR Code" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            
+            <p id="upi-amount-label" style="font-size: 1.25rem; font-weight: 700; color: #10b981; margin: 10px 0;">₹0.00</p>
+            
+            <button onclick="closeUPISettlementModal()" class="btn btn-secondary btn-full" style="width: 100%; padding: 10px; font-size: 0.85rem; border-radius: 6px; cursor: pointer; height: 38px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                <i class="fa-solid fa-circle-check"></i> Settle Dues
+            </button>
+        </div>
+    </div>
+
+    <!-- Transit Booking Wizard Modal -->
+    <div class="auth-overlay hidden" id="booking-wizard-modal" style="z-index: 1100;">
+        <div class="auth-card glassmorphic" style="width: 520px; max-width: 95vw; padding: 24px; max-height: 90vh; overflow-y: auto;">
+            <!-- Modal Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-glass); padding-bottom: 10px; margin-bottom: 16px;">
+                <h3 id="wizard-title" style="color: white; font-size: 1.1rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif;"><i class="fa-solid fa-plane text-gradient"></i> Transit Booking Wizard</h3>
+                <span onclick="closeBookingWizard()" style="color: var(--text-muted); cursor: pointer; font-size: 1.2rem;"><i class="fa-solid fa-xmark"></i></span>
+            </div>
+
+            <!-- Wizard Step Progress Indicator -->
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 0.72rem; color: var(--text-muted); font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 10px;">
+                <span id="prog-step-1" style="color: var(--accent-primary);"><i class="fa-solid fa-user"></i> 1. Passengers</span>
+                <span id="prog-step-2"><i class="fa-solid fa-chair"></i> 2. Select Seat</span>
+                <span id="prog-step-3"><i class="fa-solid fa-credit-card"></i> 3. Pay</span>
+                <span id="prog-step-4"><i class="fa-solid fa-ticket"></i> 4. Ticket</span>
+            </div>
+
+            <!-- Wizard Step 1: Passenger Form -->
+            <div id="wizard-step-panel-1" class="wizard-panel form-grid" style="gap: 12px; display: flex; flex-direction: column;">
+                <div class="form-group" style="display: flex; flex-direction: column; gap: 4px; text-align: left;">
+                    <label>Passenger Name</label>
+                    <input type="text" id="p-name" placeholder="Enter traveler full name" style="width: 100%; padding: 10px; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; border-radius: 6px; font-family: 'Plus Jakarta Sans', sans-serif;" required>
+                </div>
+                <div class="form-row" style="display: flex; gap: 12px;">
+                    <div class="form-group" style="flex: 1; display: flex; flex-direction: column; gap: 4px; text-align: left;">
+                        <label>Age</label>
+                        <input type="number" id="p-age" placeholder="Age" style="width: 100%; padding: 10px; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; border-radius: 6px;" required>
+                    </div>
+                    <div class="form-group" style="flex: 1; display: flex; flex-direction: column; gap: 4px; text-align: left;">
+                        <label>Gender</label>
+                        <select id="p-gender" style="width: 100%; padding: 10px; background: var(--bg-secondary); border: 1px solid var(--border-glass); color: white; border-radius: 6px; outline: none; font-family: 'Plus Jakarta Sans', sans-serif;">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="advanceWizardStep(2)" class="btn btn-primary btn-full" style="width: 100%; justify-content: center; height: 38px; margin-top: 10px; font-weight: 700;">Continue to Seat Selection</button>
+            </div>
+
+            <!-- Wizard Step 2: Interactive Seat Selector Grid -->
+            <div id="wizard-step-panel-2" class="wizard-panel hidden">
+                <h4 style="color: white; font-size: 0.88rem; margin: 0 0 10px; text-align: center;">Click to Select Your Preferred Seat</h4>
+                
+                <!-- Screen/Front indicator -->
+                <div style="width: 100%; text-align: center; font-size: 0.65rem; color: var(--text-muted); background: rgba(255,255,255,0.03); padding: 4px; border-radius: 4px; margin-bottom: 12px; text-transform: uppercase; border: 1px solid var(--border-glass);">
+                    <i class="fa-solid fa-arrow-up"></i> Front / Engine Side
+                </div>
+
+                <div id="wizard-seat-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 280px; margin: 0 auto 16px; background: rgba(0,0,0,0.2); padding: 16px; border-radius: 8px; border: 1px solid var(--border-glass);">
+                    <!-- Dynamically populated interactive seat boxes -->
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 14px; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 16px;">
+                    <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 12px; height: 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--border-glass); display: inline-block; border-radius: 3px;"></span> Available</span>
+                    <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 12px; height: 12px; background: #2563eb; display: inline-block; border-radius: 3px;"></span> Selected</span>
+                    <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 12px; height: 12px; background: rgba(239,68,68,0.3); border: 1px solid rgba(239,68,68,0.5); display: inline-block; border-radius: 3px;"></span> Booked</span>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="advanceWizardStep(1)" class="btn btn-secondary" style="flex: 1; justify-content: center; height: 38px;">Back</button>
+                    <button onclick="advanceWizardStep(3)" class="btn btn-primary" style="flex: 2; justify-content: center; height: 38px; font-weight: 700;">Confirm Seat Selection</button>
+                </div>
+            </div>
+
+            <!-- Wizard Step 3: Payment Overlay -->
+            <div id="wizard-step-panel-3" class="wizard-panel hidden" style="text-align: center;">
+                <h4 style="color: white; font-size: 0.95rem; margin-bottom: 4px;">Complete Your Security Payment</h4>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 15px;">Scan UPI QR code or pay using simulated ticket gateways.</p>
+                
+                <div style="margin: 15px auto; width: 140px; height: 140px; background: white; padding: 6px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                    <img id="wizard-payment-qr" src="" alt="Transit Booking QR" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+
+                <p id="wizard-price-tag" style="font-size: 1.35rem; font-weight: 700; color: #10b981; margin: 10px 0;">₹0.00</p>
+                
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button onclick="advanceWizardStep(2)" class="btn btn-secondary" style="flex: 1; justify-content: center; height: 38px;">Back</button>
+                    <button onclick="advanceWizardStep(4)" class="btn btn-primary" style="flex: 2; justify-content: center; height: 38px; font-weight: 700;">Authorize & Book</button>
+                </div>
+            </div>
+
+            <!-- Wizard Step 4: Official Boarding Pass Ticket -->
+            <div id="wizard-step-panel-4" class="wizard-panel hidden">
+                <div id="booking-ticket-card" class="glassmorphic" style="border: 1px dashed var(--success); padding: 18px; border-radius: 12px; background: rgba(16,185,129,0.04); position: relative; overflow: hidden; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                    <!-- Top banner -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border-glass); padding-bottom: 10px; margin-bottom: 12px;">
+                        <span id="ticket-header-carrier" style="font-size: 0.8rem; font-weight: 800; color: white;"><i class="fa-solid fa-plane"></i> INDIGO FLIGHT</span>
+                        <span style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: rgba(16,185,129,0.2); color: #10b981; font-weight: 700;">CONFIRMED</span>
+                    </div>
+
+                    <!-- PNR / Gate / Seat details -->
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px; text-transform: uppercase;">
+                        <div>
+                            <span style="display: block; font-size: 0.6rem; color: var(--text-muted); text-align: left;">Passenger</span>
+                            <strong id="ticket-passenger-name" style="font-size: 0.78rem; color: white; display: block; text-align: left;">Amit Goswami</strong>
+                        </div>
+                        <div>
+                            <span style="display: block; font-size: 0.6rem; color: var(--text-muted); text-align: left;">Seat No</span>
+                            <strong id="ticket-seat-no" style="font-size: 0.78rem; color: #38bdf8; display: block; text-align: left;">12B</strong>
+                        </div>
+                        <div>
+                            <span style="display: block; font-size: 0.6rem; color: var(--text-muted); text-align: left;">PNR Code</span>
+                            <strong id="ticket-pnr-code" style="font-size: 0.78rem; color: white; display: block; text-align: left;">PNR-8927A</strong>
+                        </div>
+                    </div>
+
+                    <!-- Destination details -->
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; background: rgba(255,255,255,0.02); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-glass);">
+                        <div>
+                            <strong id="ticket-src" style="font-size: 1rem; color: white; display: block;">DEL</strong>
+                            <span style="font-size: 0.6rem; color: var(--text-muted);">New Delhi</span>
+                        </div>
+                        <div style="font-size: 1.1rem; color: var(--accent-secondary);"><i class="fa-solid fa-arrow-right"></i></div>
+                        <div style="text-align: right;">
+                            <strong id="ticket-dst" style="font-size: 1rem; color: white; display: block;">JAI</strong>
+                            <span style="font-size: 0.6rem; color: var(--text-muted);">Jaipur</span>
+                        </div>
+                    </div>
+
+                    <!-- Simulated barcode -->
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 8px;">
+                        <div style="width: 100%; height: 32px; background: repeating-linear-gradient(90deg, #1e293b, #1e293b 2px, #cbd5e1 2px, #cbd5e1 4px, #1e293b 4px, #1e293b 8px); border-radius: 2px;"></div>
+                        <span style="font-size: 0.6rem; color: var(--text-muted); font-family: monospace;">*SAF-8927-IRCTC*</span>
+                    </div>
+                </div>
+
+                <button onclick="downloadTicketPDF()" class="btn btn-primary btn-full" style="width: 100%; justify-content: center; height: 38px; margin-bottom: 8px; font-weight: 700;">
+                    <i class="fa-solid fa-download"></i> Download E-Ticket
+                </button>
+                <button onclick="closeBookingWizard()" class="btn btn-secondary btn-full" style="width: 100%; justify-content: center; height: 38px;">
+                    <i class="fa-solid fa-circle-check"></i> Done & Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Logic Script -->
+    <script src="app.js?v=26.0"></script>
+</body>
+</html>

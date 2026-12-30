@@ -1,0 +1,20 @@
+# OS / Shortcuts / IDE
+*.lnk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies & Environments
+node_modules/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+
+# Logs & Temp
+*.log
+*.tmp
+
+# Unused duplicate media asset (index.html uses hotel_tour.mp4)
+hotel_tour.webm

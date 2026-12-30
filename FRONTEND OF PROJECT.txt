@@ -1,0 +1,27 @@
+=========================================
+FRONTEND OF THE PROJECT: TRAVELGENEI AI
+=========================================
+
+The frontend of TravelGenei AI is built using modern client-side technologies to deliver a zero-latency, high-performance, glassmorphic dark-theme user experience designed for SIH Hackathon Round 2.
+
+1. CORE LANGUAGES & STACK USED:
+--------------------------------
+- HTML5: Semantic UI architecture, dashboard containers, sidebar, interactive panels, auth gateway modals, 4K hotel video player, and voucher cards.
+- CSS3: Custom CSS variables, responsive grid systems, modern glassmorphism backdrops (`backdrop-filter: blur(16px)`), and complex keyframe animations (like pulsing map pins, high demand alerts, and lighting mood filters).
+- JavaScript (ES6+): Client-side state manager, DOM listeners, interactive tab routing, real-time pricing calculator, promo discount engine, and QR code payload generator.
+
+2. UI LIBRARIES & ASSETS:
+-------------------------
+- Leaflet.js (v1.9.4): Interactive map engine used to initialize maps, set satellite/streets layers, and plot pulsing golden hotel pins (`.custom-hotel-pin`).
+- Chart.js: Dynamic expense pie/doughnut layouts to visualize budget segment breakdowns.
+- FontAwesome 6.4: Unified vector icon framework.
+- Google Fonts (Plus Jakarta Sans): High-readability modern typography.
+- Local Video Asset (hotel_tour.mp4): Embedded 4K Hotel Walkthrough Video.
+
+3. CORE FRONTEND CODE FILES:
+-----------------------------
+- index.html: Semantic HTML layout markup and modal interfaces.
+- style.css: Glassmorphic CSS stylesheet.
+- app.js: Frontend AI controller, map routing, hotel booking suite handlers, and coupon validator.
+- hotel_tour.mp4: Real 4K hotel suite walkthrough video asset.
+- README_FRONTEND.md: Complete frontend architecture documentation for Round 2 judges.

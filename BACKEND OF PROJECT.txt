@@ -1,0 +1,36 @@
+=========================================
+BACKEND OF THE PROJECT: TRAVELGENEI AI
+=========================================
+
+The backend of TravelGenei AI is designed using a modern Serverless, API-driven decoupled architecture. All geocoding, route snapping, and factual summary extraction are handled by high-performance backend engines via secure, anonymous client-side API requests.
+
+1. INTEGRATION & ORCHESTRATION LANGUAGE:
+----------------------------------------
+- JavaScript (ES6+): Using asynchronous JavaScript ('async/await' and 'fetch' APIs) to make concurrent network queries to server backends.
+
+2. DECENTRALIZED BACKEND ENGINES:
+---------------------------------
+- OSRM (Open Source Routing Machine) [Backend Language: C++]:
+  Calculates snapped road geometries and distances between tourist attraction coordinates.
+  - Endpoint: https://router.project-osrm.org/route/v1/driving/
+  
+- Nominatim Engine (OpenStreetMap Geocoder) [Backend Language: PHP & PostgreSQL]:
+  Performs forward geocoding (city name to coordinates) and reverse geocoding (map clicks to addresses).
+  - Endpoint: https://nominatim.openstreetmap.org/
+
+- Overpass API (OpenStreetMap POI Engine) [Backend Language: C++]:
+  Discovers surrounding tourist attractions (parks, museums, temples) near city search coordinates.
+  - Endpoint: https://overpass-api.de/api/interpreter
+
+- Wikipedia REST API [Backend Language: Node.js & JavaScript]:
+  Fetches factual details and thumbnail images for the AI Chatbot's dynamic search answers.
+  - Endpoint: https://en.wikipedia.org/api/rest_v1/page/summary/
+
+3. CORE API CALL CODE EXAMPLE (JavaScript Backend Fetch):
+--------------------------------------------------------
+async function getRoadRoute(startCoords, endCoords) {
+    const url = `https://router.project-osrm.org/route/v1/driving/${startCoords[1]},${startCoords[0]};${endCoords[1]},${endCoords[0]}?overview=full&geometries=geojson`;
+    const res = await fetch(url);
+    const data = await res.json();
+    return data.routes[0].geometry.coordinates; // Returns real road coordinates
+}
