@@ -4102,7 +4102,7 @@ window.exportTripPDF = function() {
         `;
     }
 
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent('https://radiant-paletas-42e067.netlify.app/')}`;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent('https://precious-nougat-87fc82.netlify.app/')}`;
 
     const printHtml = `
     <!DOCTYPE html>
@@ -4245,7 +4245,7 @@ window.shareTripOnWhatsApp = function() {
 ${spotsText}
 
 📱 *Explore Live Road Navigation & Bookings:*
-https://radiant-paletas-42e067.netlify.app/
+https://precious-nougat-87fc82.netlify.app/
 
 _Created with SafarAI - Next-Gen Travel Concierge_`;
 

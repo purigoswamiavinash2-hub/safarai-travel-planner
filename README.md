@@ -4,7 +4,7 @@
 
 ![SafarAI Portfolio Cover](safarai_portfolio_cover.jpg)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Netlify-10b981?style=for-the-badge)](https://radiant-paletas-42e067.netlify.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Netlify-10b981?style=for-the-badge)](https://precious-nougat-87fc82.netlify.app)
 
 ---
 
@@ -14,7 +14,7 @@
 
 ## Live Demo
 
-- **Web App:** https://radiant-paletas-42e067.netlify.app
+- **Web App:** https://precious-nougat-87fc82.netlify.app
 
 ## Key Features
 
